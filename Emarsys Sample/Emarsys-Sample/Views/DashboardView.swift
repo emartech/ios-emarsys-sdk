@@ -67,6 +67,10 @@ struct DashboardView: View {
                             Text("Set")
                         }
                         Spacer()
+                        Button(action: self.clearPushTokenButtonClicked) {
+                            Text("Clear")
+                        }
+                        Spacer()
                         Button(action: self.copyPushTokenButtonClicked) {
                             Text("Copy")
                         }
@@ -247,6 +251,16 @@ struct DashboardView: View {
     func setPushTokenButtonClicked() {
         if (self.deviceToken != nil) {
             Emarsys.push.setPushToken(pushToken: deviceToken!) { error in
+                if (error == nil) {
+                    print("push token has been set")
+                }
+            }
+        }
+    }
+    
+    func clearPushTokenButtonClicked() {
+        if (self.deviceToken != nil) {
+            Emarsys.push.clearPushToken() { error in
                 if (error == nil) {
                     print("push token has been set")
                 }

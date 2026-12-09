@@ -34,6 +34,14 @@
             NSString *mimeType = [self valueWithDictionary:((NSHTTPURLResponse *) response).allHeaderFields
                                          forInsensitiveKey:@"content-type"];
             NSURL *mediaFileUrl = [self createLocalTempUrlWithFileType:mimeType];
+            NSHTTPURLResponse *httpResponse = (NSHTTPURLResponse *) response;
+            if ([self isHttpStatusError:httpResponse.statusCode]) {
+                error = [NSError errorWithDomain:@"com.emarsys.emarsys-sdk"
+                                            code:1415
+                                        userInfo:@{
+                    NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Download failed with response status code: %ld", (long)httpResponse.statusCode]
+                }];
+            }
             if (!error) {
                 if (location && mediaFileUrl) {
                     [[NSFileManager defaultManager] moveItemAtURL:location
@@ -103,6 +111,10 @@
         }
     }
     return result;
+}
+
+- (BOOL)isHttpStatusError:(NSInteger)statusCode {
+    return statusCode >= 400 && statusCode < 600;
 }
 
 @end
