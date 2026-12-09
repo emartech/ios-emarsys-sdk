@@ -3,8 +3,9 @@
 - [What is the Emarsys SDK?](#what-is-the-emarsys-sdk "What is EmarsysSDK?")
 - [Sample app](#sample-app "Sample app")
 - [Setup](#setup "Setup")
-    - [Installation with CocoaPods](#1-installation-with-cocoapods "CocoaPods")
-    - [Requirements](#2-requirements "Requirements")
+    - [Installation with Swift Package Manager](#1-installation-with-swift-package-manager "Swift Package Manager")
+    - [Installation with CocoaPods (deprecated)](#2-installation-with-cocoapods-deprecated "CocoaPods")
+    - [Requirements](#3-requirements "Requirements")
 - [Documentation](https://github.com/emartech/ios-emarsys-sdk/wiki "Wiki")
 - [DeepLink](https://github.com/emartech/ios-emarsys-sdk/wiki/deeplink "DeepLink")
 - [Glossary](https://github.com/emartech/ios-emarsys-sdk/wiki/glossary "Glossary")
@@ -23,43 +24,51 @@ Using the SDK is also beneficial from the product aspect: it simply makes it muc
 We created a sample application to help in the integration and give an example. Find instructions for the build process [here](https://github.com/emartech/ios-emarsys-sdk/tree/master/Emarsys%20Sample "Sample app").
 
 ## Setup
-### 1. Installation with CocoaPods
-#### 1.1 Install CocoaPods
+### 1. Installation with Swift Package Manager
+Swift Package Manager is the recommended way to integrate the Emarsys SDK.
+
+#### 1.1 Add package in Xcode
+Select your project and under Package Dependencies add the package repository url: https://github.com/emartech/ios-emarsys-sdk.git
+
+Select the latest released version of the Emarsys SDK with the `Up to Next Major Version` dependency rule.
+
+#### 1.2 Add libraries to targets
+On the next page select the libraries you want to use and add them to the correct target, for example (based on our Sample app):
+
+- `EmarsysSDKLibrary` to your app target, e.g. `EmarsysSample`
+- `EmarsysNotificationExtensionLibrary` to your Notification Service Extension target, e.g. `NotificationService`
+
+### 2. Installation with CocoaPods (deprecated)
+> `Note`
+>
+> CocoaPods trunk has become read-only, so new versions of the Emarsys SDK are no longer published there. The last version available on CocoaPods trunk will not receive any updates.
+>
+> Please migrate to [Swift Package Manager](#1-installation-with-swift-package-manager "Swift Package Manager") as soon as possible. CocoaPods support through git is only kept temporarily to help the transition.
+
+#### 2.1 Install CocoaPods
 CocoaPods is a dependency manager for iOS, which automates and simplifies the process of using 3rd-party libraries.
 You can install it with the following command:
 
-`$ gem install cocoapods`
+`$ gem install cocoapods`
 
-#### 1.2 Podfile
-To integrate the Emarsys SDK into your Xcode project using CocoaPods, specify it in your Podfile:
+#### 2.2 Podfile
+To integrate new versions of the Emarsys SDK into your Xcode project using CocoaPods, reference them directly from our git repository in your Podfile:
 ```ruby
-platform :ios, '11.0'
-
-source 'https://github.com/CocoaPods/Specs.git'
+platform :ios, '15.0'
 
 target "<TargetName>" do
-	pod ‘EmarsysSDK’, '~> ‹latest_released_version_of_emarsys-sdk›’
+	pod 'EmarsysSDK', :git => 'https://github.com/emartech/ios-emarsys-sdk.git', :tag => '<latest_released_version_of_emarsys-sdk>'
+end
+
+target "<NotificationServiceExtensionTargetName>" do
+	pod 'EmarsysNotificationService', :git => 'https://github.com/emartech/ios-emarsys-sdk.git', :tag => '<latest_released_version_of_emarsys-sdk>'
 end
 ```
 > Wherever you see <TargetName> or anything similar in <> brackets, you should change those according to your own naming convention or add a value valid for the context.
 
-#### 1.3 Install Pods
+#### 2.3 Install Pods
 After creating the Podfile, you need to execute the command below to download dependencies:
 `pod install`
-
-### 2. Installation with Swift Package Manager
-#### 2.1 Add package in XCode
-Select project and under Swift Packages add the package repository url: https://github.com/emartech/ios-emarsys-sdk.git
-
-Select the desired version of the EmarsysSDK.
-
-
-On the next page select the libraries you want to use and add them to the correct target, for example (based on our SampleApp):
-
-
-EmarsysSDKLibrary and add to target EmarsysSample
-
-EmarsysNotificationExtensionLibrary and add to target EMSNotificationService
 
 ### 3. Requirements
 * The iOS target should be iOS 11 or higher.

@@ -1,6 +1,15 @@
 #!/bin/bash
 
+function printRevokeWarning {
+  printf "WARNING: revoking a Swift package version cannot be fully undone.\n"
+  printf " - Consumers may have already resolved '$1', Xcode/SPM caches and Package.resolved files keep the exact commit.\n"
+  printf " - Swift Package Index may keep listing '$1' for a while.\n"
+  printf " - Never reuse a revoked version number, SPM can reject a re-tagged version pointing to a different commit.\n"
+  printf "   Publishing a new patch version is the safer fix.\n\n"
+}
+
 function askForSure {
+  printRevokeWarning $1
   while true; do
       read -p "Did you mean to revoke '$1' ? " yn
       case $yn in
@@ -26,11 +35,6 @@ function revoke {
       git tag -d $VERSION_NUMBER
       git push origin :refs/tags/$VERSION_NUMBER
       printf "$VERSION_NUMBER tag removed.\n"
-
-      printf "Removing $VERSION_NUMBER from Cocoapod...\n"
-      pod trunk delete EmarsysNotificationService $VERSION_NUMBER
-      pod trunk delete EmarsysSDK $VERSION_NUMBER
-      printf "Removed $VERSION_NUMBER from Cocoapod.\n"
       exit
   else
       printf "Can't find $VERSION_NUMBER tag, exiting...\n"
