@@ -22,6 +22,7 @@
 #import "EMSMobileEngageNullSafeBodyParser.h"
 #import "XCTestCase+Helper.h"
 #import "EmarsysTestUtils.h"
+#import "EMSEchoURLProtocol.h"
 
 #define TEST_DB_PATH [[NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject] stringByAppendingPathComponent:@"TestDB.db"]
 
@@ -180,7 +181,7 @@
 }
 
 - (void)testShouldDoNetworkingWithTheGainedEmsrequestmodelAndReturnSuccess {
-    NSString *url = @"https://denna.gservice.emarsys.net/echo";
+    NSString *url = EMSEchoUrl(@"/echo");
 
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
                 [builder setUrl:url];
@@ -214,7 +215,7 @@
 }
 
 - (void)testShouldDoNetworkingWithTheGainedEmsrequestmodelAndReturnSuccessInCompletionBlock {
-    NSString *url = @"https://denna.gservice.emarsys.net/echo";
+    NSString *url = EMSEchoUrl(@"/echo");
 
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
                 [builder setUrl:url];
@@ -246,7 +247,7 @@
 }
 
 - (void)testShouldDoNetworkingWithTheGainedEmsrequestmodelAndReturnFailure {
-    NSString *url = @"https://denna.gservice.emarsys.net/customResponseCode/404";
+    NSString *url = EMSEchoUrl(@"/customResponseCode/404");
 
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
                 [builder setUrl:url];
@@ -280,7 +281,7 @@
 }
 
 - (void)testShouldNotDoNetworkingWithTheGainedEmsrequestmodelAndReturnWithExpectedError {
-    NSString *url = @"https://denna.gservice.emarsys.net/customResponseCode/404";
+    NSString *url = EMSEchoUrl(@"/customResponseCode/404");
 
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
                 [builder setUrl:url];
@@ -360,7 +361,7 @@
 
 - (void)testShouldInvokeRestclientWithTheGivenRequestmodelAndSuccessblockAndErrorblock {
     EMSRequestModel *requestModel = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *_Nonnull builder) {
-                [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+                [builder setUrl:EMSEchoUrl(@"/echo")];
             }
                                                    timestampProvider:[EMSTimestampProvider new]
                                                         uuidProvider:[EMSUUIDProvider new]];
@@ -493,7 +494,7 @@
                                             shardRepository:(EMSShardRepository *)shardRepository {
     EMSCompletionMiddleware *middleware = [[EMSCompletionMiddleware alloc] initWithSuccessBlock:successBlock
                                                                                      errorBlock:errorBlock];
-    NSURLSessionConfiguration *sessionConfiguration = [NSURLSessionConfiguration defaultSessionConfiguration];
+    NSURLSessionConfiguration *sessionConfiguration = [EMSEchoURLProtocol sessionConfiguration];
     [sessionConfiguration setTimeoutIntervalForRequest:60.0];
     [sessionConfiguration setHTTPCookieStorage:nil];
     NSURLSession *session = [NSURLSession sessionWithConfiguration:sessionConfiguration

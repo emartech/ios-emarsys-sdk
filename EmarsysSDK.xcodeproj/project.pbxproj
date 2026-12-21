@@ -15,7 +15,7 @@
 		166B3F3F2119A840006CD35C /* EMSTimestampProviderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8AB2F99621075B270030E659 /* EMSTimestampProviderTests.m */; };
 		166B3F402119A840006CD35C /* EMSUUIDProviderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8AB2F99721075B270030E659 /* EMSUUIDProviderTests.m */; };
 		166B3F422119A840006CD35C /* OfflineTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8AB2F99C21075B270030E659 /* OfflineTests.m */; };
-		166B3F432119A840006CD35C /* DennaTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8AB2F99D21075B270030E659 /* DennaTests.m */; };
+		166B3F432119A840006CD35C /* EMSRequestRoundTripTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8AB2F99D21075B270030E659 /* EMSRequestRoundTripTests.m */; };
 		166B3F442119A840006CD35C /* AuthenticationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8AB2F99F21075B270030E659 /* AuthenticationTests.m */; };
 		166B3F452119A840006CD35C /* EMSRequestManagerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8AB2F9A221075B270030E659 /* EMSRequestManagerTests.m */; };
 		166B3F462119A840006CD35C /* EMSRequestModelTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 8AB2F9A321075B270030E659 /* EMSRequestModelTests.m */; };
@@ -239,6 +239,7 @@
 		5DD0C9C82D943898006327C3 /* NSOperationQueue+EMSCore.m in Sources */ = {isa = PBXBuildFile; fileRef = 5DD0C9C72D943898006327C3 /* NSOperationQueue+EMSCore.m */; };
 		5DF6FD1A2C6F392C0038790E /* EMSTestColumnInfo.m in Sources */ = {isa = PBXBuildFile; fileRef = 5DF6FD192C6F392C0038790E /* EMSTestColumnInfo.m */; };
 		5DF6FD1D2C6F39710038790E /* EMSTestColumnInfoMapper.m in Sources */ = {isa = PBXBuildFile; fileRef = 5DF6FD1C2C6F39710038790E /* EMSTestColumnInfoMapper.m */; };
+		5FD0BC5FB7607E7821586F32 /* EMSEchoURLProtocol.m in Sources */ = {isa = PBXBuildFile; fileRef = 44BF4B9104D75815A5C3868B /* EMSEchoURLProtocol.m */; };
 		642590867F1D9665A69405B2 /* FakeDisplayedIAMRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6425981445EC441D5025D02A /* FakeDisplayedIAMRepository.swift */; };
 		6425912A1561D7A4F6765FFF /* EMSAppEventActionTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 64259B9AFE68A274724F14B2 /* EMSAppEventActionTests.m */; };
 		642591319BA14CA36E2171CE /* EMSActionFactory.h in Headers */ = {isa = PBXBuildFile; fileRef = 642594C59C5EFF459584A660 /* EMSActionFactory.h */; };
@@ -902,6 +903,7 @@
 		37460F89F6C6CFDDD762FFF5 /* EMSCompletionMiddlewareTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = EMSCompletionMiddlewareTests.m; path = Middlewares/EMSCompletionMiddlewareTests.m; sourceTree = "<group>"; };
 		37460FC10842C0A13863CF72 /* PRERequestContextTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = PRERequestContextTests.m; sourceTree = "<group>"; };
 		37460FC4B8A95C2256E40EC6 /* EMSShardTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = EMSShardTests.m; path = Shard/EMSShardTests.m; sourceTree = "<group>"; };
+		44BF4B9104D75815A5C3868B /* EMSEchoURLProtocol.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = EMSEchoURLProtocol.m; sourceTree = "<group>"; };
 		574DD0E8273283F8005F2750 /* EMSGeofenceTrigger.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = EMSGeofenceTrigger.h; sourceTree = "<group>"; };
 		574DD0EA2732843D005F2750 /* EMSGeofence.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = EMSGeofence.m; sourceTree = "<group>"; };
 		5D15F9E92C75E90F0023AAC1 /* EMSSession+Tests.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "EMSSession+Tests.h"; sourceTree = "<group>"; };
@@ -1329,7 +1331,7 @@
 		8AB2F99921075B270030E659 /* TestUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TestUtils.m; sourceTree = "<group>"; };
 		8AB2F99A21075B270030E659 /* TestUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TestUtils.h; sourceTree = "<group>"; };
 		8AB2F99C21075B270030E659 /* OfflineTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OfflineTests.m; sourceTree = "<group>"; };
-		8AB2F99D21075B270030E659 /* DennaTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DennaTests.m; sourceTree = "<group>"; };
+		8AB2F99D21075B270030E659 /* EMSRequestRoundTripTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = EMSRequestRoundTripTests.m; sourceTree = "<group>"; };
 		8AB2F99E21075B270030E659 /* EMSDefaultWorker+Private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "EMSDefaultWorker+Private.h"; sourceTree = "<group>"; };
 		8AB2F99F21075B270030E659 /* AuthenticationTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AuthenticationTests.m; sourceTree = "<group>"; };
 		8AB2F9A221075B270030E659 /* EMSRequestManagerTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = EMSRequestManagerTests.m; sourceTree = "<group>"; };
@@ -1409,6 +1411,7 @@
 		8AFCA45121393D640052FEFA /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8AFCA45721393D700052FEFA /* EmarsysTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = EmarsysTests.m; sourceTree = "<group>"; };
 		8AFCA45821393D700052FEFA /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		8C714D62D60CD0F17DD1FADE /* EMSEchoURLProtocol.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = EMSEchoURLProtocol.h; sourceTree = "<group>"; };
 		920DB726DFF571416581E4F3 /* EMSShardMapperTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = EMSShardMapperTests.m; sourceTree = "<group>"; };
 		944930E87D0D6F8FE1F2C39F /* EMSContactTokenResponseHandlerTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = EMSContactTokenResponseHandlerTests.m; sourceTree = "<group>"; };
 		944931E68EDE76D77DC6F202 /* EMSInAppInternalTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = EMSInAppInternalTests.m; sourceTree = "<group>"; };
@@ -2980,7 +2983,7 @@
 				8AB2F99521075B270030E659 /* Providers */,
 				8AB2F99821075B270030E659 /* Utils */,
 				8AB2F99C21075B270030E659 /* OfflineTests.m */,
-				8AB2F99D21075B270030E659 /* DennaTests.m */,
+				8AB2F99D21075B270030E659 /* EMSRequestRoundTripTests.m */,
 				8AB2F99E21075B270030E659 /* EMSDefaultWorker+Private.h */,
 				8AB2F99F21075B270030E659 /* AuthenticationTests.m */,
 				8AB2F9A021075B270030E659 /* Request */,
@@ -3074,6 +3077,8 @@
 				32C6F58445923DD9DD1144F7 /* FakeRequestModelMapper.h */,
 				32C6F7C0FA2FCB8E19CEB0FA /* FakeFlipperFeature.m */,
 				32C6F14524C5911798EE1C7F /* FakeFlipperFeature.h */,
+				8C714D62D60CD0F17DD1FADE /* EMSEchoURLProtocol.h */,
+				44BF4B9104D75815A5C3868B /* EMSEchoURLProtocol.m */,
 			);
 			path = Fake;
 			sourceTree = "<group>";
@@ -3798,7 +3803,7 @@
 				166B3F3F2119A840006CD35C /* EMSTimestampProviderTests.m in Sources */,
 				166B3F402119A840006CD35C /* EMSUUIDProviderTests.m in Sources */,
 				166B3F422119A840006CD35C /* OfflineTests.m in Sources */,
-				166B3F432119A840006CD35C /* DennaTests.m in Sources */,
+				166B3F432119A840006CD35C /* EMSRequestRoundTripTests.m in Sources */,
 				166B3F442119A840006CD35C /* AuthenticationTests.m in Sources */,
 				166B3F452119A840006CD35C /* EMSRequestManagerTests.m in Sources */,
 				166B3F462119A840006CD35C /* EMSRequestModelTests.m in Sources */,
@@ -3971,6 +3976,7 @@
 				FB89BA2E067AE31507405FF9 /* EMSDeviceEventStateRequestMapperTests.m in Sources */,
 				FB89BD943AFEE3FCDB5A5B88 /* EMSInAppTests.m in Sources */,
 				FB89B9C0F2ADBEC86C0D2A40 /* MEIAMCopyToClipboardTests.m in Sources */,
+				5FD0BC5FB7607E7821586F32 /* EMSEchoURLProtocol.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
