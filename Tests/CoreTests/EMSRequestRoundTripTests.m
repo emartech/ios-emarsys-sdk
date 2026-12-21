@@ -20,11 +20,12 @@
 #import "EMSMobileEngageNullSafeBodyParser.h"
 #import "XCTestCase+Helper.h"
 #import "EmarsysTestUtils.h"
+#import "EMSEchoURLProtocol.h"
+#import "EMSFilterByNothingSpecification.h"
 
-#define DennaUrl(ending) [NSString stringWithFormat:@"https://denna.gservice.emarsys.net%@", ending];
 #define TEST_DB_PATH [[NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject] stringByAppendingPathComponent:@"TestDB.db"]
 
-@interface DennaTest : XCTestCase
+@interface EMSRequestRoundTripTests : XCTestCase
 
 @property (nonatomic, strong) NSOperationQueue *queue;
 @property (nonatomic, strong) NSOperationQueue *dbQueue;
@@ -32,7 +33,7 @@
 
 @end
 
-@implementation DennaTest
+@implementation EMSRequestRoundTripTests
 
 - (void)setUp {
     [super setUp];
@@ -51,7 +52,7 @@
 }
 
 - (void)testError500 {
-    NSString *error500 = DennaUrl(@"/customResponseCode/500");
+    NSString *error500 = EMSEchoUrl(@"/customResponseCode/500");
     
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
         [builder setUrl:error500];
@@ -72,7 +73,7 @@
                                                                                         operationQueue:self.queue];
     EMSShardRepository *shardRepository = [EMSShardRepository new];
     
-    NSURLSessionConfiguration *sessionConfiguration = [NSURLSessionConfiguration defaultSessionConfiguration];
+    NSURLSessionConfiguration *sessionConfiguration = [EMSEchoURLProtocol sessionConfiguration];
     [sessionConfiguration setTimeoutIntervalForRequest:30.0];
     [sessionConfiguration setHTTPCookieStorage:nil];
     NSURLSession *session = [NSURLSession sessionWithConfiguration:sessionConfiguration
@@ -109,18 +110,29 @@
                                                            shardRepository:shardRepository
                                                               proxyFactory:proxyFactory];
     
-    XCTestExpectation *expectation = [[XCTestExpectation alloc] initWithDescription:@"waitForResult"];
+    XCTestExpectation *completionExpectation = [[XCTestExpectation alloc] initWithDescription:@"completionShouldNotBeCalled"];
+    completionExpectation.inverted = YES;
     [core submitRequestModel:model
          withCompletionBlock:^(NSError *error) {
-        [expectation fulfill];
+        [completionExpectation fulfill];
     }];
     
-    XCTWaiterResult result = [XCTWaiter waitForExpectations:@[expectation] timeout:10];
-    XCTAssertEqual(result, XCTWaiterResultTimedOut);
+    XCTWaiterResult result = [XCTWaiter waitForExpectations:@[completionExpectation] timeout:2];
+    XCTAssertEqual(result, XCTWaiterResultCompleted);
+    
+    __block NSArray<EMSRequestModel *> *items = nil;
+    XCTestExpectation *queryExpectation = [[XCTestExpectation alloc] initWithDescription:@"waitForQueryResult"];
+    [self.queue addOperationWithBlock:^{
+        items = [requestRepository query:[EMSFilterByNothingSpecification new]];
+        [queryExpectation fulfill];
+    }];
+    XCTAssertEqual([XCTWaiter waitForExpectations:@[queryExpectation] timeout:5], XCTWaiterResultCompleted);
+    XCTAssertEqual(items.count, 1, @"A 500 response is retriable, so the request must stay queued");
+    XCTAssertEqualObjects(items.firstObject.requestId, model.requestId);
 }
 
 - (void)testShouldRespondWithGetRequestHeadersBody {
-    NSString *echo = DennaUrl(@"/echo");
+    NSString *echo = EMSEchoUrl(@"/echo");
     NSDictionary *inputHeaders = @{@"header1": @"value1", @"header2": @"value2"};
     
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
@@ -135,7 +147,7 @@
 }
 
 - (void)testShouldRespondWithPostRequestHeadersBody {
-    NSString *echo = DennaUrl(@"/echo");
+    NSString *echo = EMSEchoUrl(@"/echo");
     NSDictionary *inputHeaders = @{@"header1": @"value1", @"header2": @"value2"};
     NSDictionary *payload = @{@"key1": @"val1", @"key2": @"val2", @"key3": @"val3"};
     
@@ -152,7 +164,7 @@
 }
 
 - (void)testShouldRespondWithPutRequestHeadersBody {
-    NSString *echo = DennaUrl(@"/echo");
+    NSString *echo = EMSEchoUrl(@"/echo");
     NSDictionary *inputHeaders = @{@"header1": @"value1", @"header2": @"value2"};
     NSDictionary *payload = @{@"key1": @"val1", @"key2": @"val2", @"key3": @"val3"};
     
@@ -169,7 +181,7 @@
 }
 
 - (void)testShouldRespondWithDeleteRequestHeadersBody {
-    NSString *echo = DennaUrl(@"/echo");
+    NSString *echo = EMSEchoUrl(@"/echo");
     NSDictionary *inputHeaders = @{@"header1": @"value1", @"header2": @"value2"};
     
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
@@ -212,7 +224,7 @@
                                                                                         operationQueue:self.queue];
     EMSShardRepository *shardRepository = [EMSShardRepository new];
     
-    NSURLSessionConfiguration *sessionConfiguration = [NSURLSessionConfiguration defaultSessionConfiguration];
+    NSURLSessionConfiguration *sessionConfiguration = [EMSEchoURLProtocol sessionConfiguration];
     [sessionConfiguration setTimeoutIntervalForRequest:30.0];
     [sessionConfiguration setHTTPCookieStorage:nil];
     NSURLSession *session = [NSURLSession sessionWithConfiguration:sessionConfiguration

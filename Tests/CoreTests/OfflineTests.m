@@ -23,6 +23,7 @@
 #import "EMSMobileEngageNullSafeBodyParser.h"
 #import "XCTestCase+Helper.h"
 #import "EmarsysTestUtils.h"
+#import "EMSEchoURLProtocol.h"
 
 #define TEST_DB_PATH [[NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject] stringByAppendingPathComponent:@"TestDB.db"]
 
@@ -64,19 +65,19 @@
 
 - (void)testShouldReceive3Response_when3RequestHasBeenSent{
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -111,19 +112,19 @@
 
 - (void)testShouldReceive0Response_requestModelRepositoryCount3When3RequestSentAndThereIsNoInternetConnection{
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -160,19 +161,19 @@
 
 - (void)testShouldReceive2Response_requestModelRepositoryCount1When3RequestSentAndConnectionsAreYES_YES_NO {
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -215,20 +216,19 @@
 
 - (void)testShouldStopTheWorkerWhenResponseIs500{
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:[NSString stringWithFormat:@"https://denna.gservice.emarsys.net%@",
-                         @"/customResponseCode/500"]];
+        [builder setUrl:EMSEchoUrl(@"/customResponseCode/500")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -269,19 +269,19 @@
 
 - (void)testShouldNotStopTheWorkerWhenResponseIs4xx {
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/customResponseCode/404"];
+        [builder setUrl:EMSEchoUrl(@"/customResponseCode/404")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -325,20 +325,19 @@
 
 - (void)testShouldStopTheWorkerWhenResponseIs408 {
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:[NSString stringWithFormat:@"https://denna.gservice.emarsys.net%@",
-                         @"customResponseCode/408"]];
+        [builder setUrl:EMSEchoUrl(@"/customResponseCode/408")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -386,7 +385,7 @@
     EMSCompletionMiddleware *middleware = [[EMSCompletionMiddleware alloc] initWithSuccessBlock:successBlock
                                                                                      errorBlock:errorBlock];
     
-    NSURLSessionConfiguration *sessionConfiguration = [NSURLSessionConfiguration defaultSessionConfiguration];
+    NSURLSessionConfiguration *sessionConfiguration = [EMSEchoURLProtocol sessionConfiguration];
     [sessionConfiguration setTimeoutIntervalForRequest:60.0];
     [sessionConfiguration setHTTPCookieStorage:nil];
     NSURLSession *session = [NSURLSession sessionWithConfiguration:sessionConfiguration
