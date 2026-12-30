@@ -23,6 +23,8 @@
 #import "EMSMobileEngageNullSafeBodyParser.h"
 #import "XCTestCase+Helper.h"
 #import "EmarsysTestUtils.h"
+#import "EMSEchoURLProtocol.h"
+#import "EMSAbstractResponseHandler.h"
 
 #define TEST_DB_PATH [[NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject] stringByAppendingPathComponent:@"TestDB.db"]
 
@@ -32,6 +34,9 @@
 @property(nonatomic, strong) EMSRequestModelRepository *requestModelRepository;
 @property(nonatomic, strong) EMSShardRepository *shardRepository;
 @property(nonatomic, strong) NSOperationQueue *queue;
+@property(nonatomic, strong) XCTestExpectation *responseProcessedExpectation;
+@property(nonatomic, strong) NSMutableArray<NSNumber *> *responseStatuses;
+@property(nonatomic, strong) id workerObserver;
 
 @end
 
@@ -60,23 +65,24 @@
     }];
     [self waitATickOnOperationQueue:self.queue];
     [EmarsysTestUtils tearDownOperationQueue:self.queue];
+    [self.workerObserver stopMocking];
 }
 
 - (void)testShouldReceive3Response_when3RequestHasBeenSent{
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -111,19 +117,19 @@
 
 - (void)testShouldReceive0Response_requestModelRepositoryCount3When3RequestSentAndThereIsNoInternetConnection{
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -160,19 +166,19 @@
 
 - (void)testShouldReceive2Response_requestModelRepositoryCount1When3RequestSentAndConnectionsAreYES_YES_NO {
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -214,21 +220,22 @@
 }
 
 - (void)testShouldStopTheWorkerWhenResponseIs500{
+    self.responseProcessedExpectation = [[XCTestExpectation alloc] initWithDescription:@"both responses processed"];
+    self.responseProcessedExpectation.expectedFulfillmentCount = 2;
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:[NSString stringWithFormat:@"https://denna.gservice.emarsys.net%@",
-                         @"/customResponseCode/500"]];
+        [builder setUrl:EMSEchoUrl(@"/customResponseCode/500")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -256,11 +263,12 @@
     [manager submitRequestModel:model3
             withCompletionBlock:nil];
     
-    [EMSWaiter waitForExpectations:@[watchdogExpectation, completionBlockExpectation]];
+    [EMSWaiter waitForExpectations:@[watchdogExpectation, completionBlockExpectation, self.responseProcessedExpectation]];
     
     XCTAssertEqualObjects(watchdog.isConnectedCallCount, @2);
     XCTAssertEqualObjects(completionHandler.successCount, @1);
     XCTAssertEqualObjects(completionHandler.errorCount, @0);
+    XCTAssertEqualObjects(self.responseStatuses, (@[@200, @500]));
     
     [self assertForItemsCountInDbWithExpectedItemsCount:2
                                          operationQueue:self.queue
@@ -269,19 +277,19 @@
 
 - (void)testShouldNotStopTheWorkerWhenResponseIs4xx {
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/customResponseCode/404"];
+        [builder setUrl:EMSEchoUrl(@"/customResponseCode/404")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -324,21 +332,22 @@
 }
 
 - (void)testShouldStopTheWorkerWhenResponseIs408 {
+    self.responseProcessedExpectation = [[XCTestExpectation alloc] initWithDescription:@"both responses processed"];
+    self.responseProcessedExpectation.expectedFulfillmentCount = 2;
     EMSRequestModel *model1 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model2 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:[NSString stringWithFormat:@"https://denna.gservice.emarsys.net%@",
-                         @"customResponseCode/408"]];
+        [builder setUrl:EMSEchoUrl(@"/customResponseCode/408")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
                                                   uuidProvider:[EMSUUIDProvider new]];
     EMSRequestModel *model3 = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
-        [builder setUrl:@"https://denna.gservice.emarsys.net/echo"];
+        [builder setUrl:EMSEchoUrl(@"/echo")];
         [builder setMethod:HTTPMethodGET];
     }
                                              timestampProvider:[EMSTimestampProvider new]
@@ -367,11 +376,12 @@
     [manager submitRequestModel:model3
             withCompletionBlock:nil];
     
-    [EMSWaiter waitForExpectations:@[watchdogExpectation, completionBlockExpectation]];
+    [EMSWaiter waitForExpectations:@[watchdogExpectation, completionBlockExpectation, self.responseProcessedExpectation]];
     
     XCTAssertEqualObjects(watchdog.isConnectedCallCount, @2);
     XCTAssertEqualObjects(completionHandler.successCount, @1);
     XCTAssertEqualObjects(completionHandler.errorCount, @0);
+    XCTAssertEqualObjects(self.responseStatuses, (@[@200, @408]));
     
     [self assertForItemsCountInDbWithExpectedItemsCount:2
                                          operationQueue:self.queue
@@ -386,7 +396,7 @@
     EMSCompletionMiddleware *middleware = [[EMSCompletionMiddleware alloc] initWithSuccessBlock:successBlock
                                                                                      errorBlock:errorBlock];
     
-    NSURLSessionConfiguration *sessionConfiguration = [NSURLSessionConfiguration defaultSessionConfiguration];
+    NSURLSessionConfiguration *sessionConfiguration = [EMSEchoURLProtocol sessionConfiguration];
     [sessionConfiguration setTimeoutIntervalForRequest:60.0];
     [sessionConfiguration setHTTPCookieStorage:nil];
     NSURLSession *session = [NSURLSession sessionWithConfiguration:sessionConfiguration
@@ -394,13 +404,25 @@
                                                      delegateQueue:operationQueue];
     
     EMSMobileEngageNullSafeBodyParser *mobileEngageNullSafeBodyParser = [[EMSMobileEngageNullSafeBodyParser alloc] initWithEndpoint:OCMClassMock([EMSEndpoint class])];
+    NSArray *responseHandlers = nil;
+    if (self.responseProcessedExpectation) {
+        self.responseStatuses = [NSMutableArray array];
+        NSMutableArray<NSNumber *> *responseStatuses = self.responseStatuses;
+        EMSAbstractResponseHandler *responseHandler = OCMClassMock([EMSAbstractResponseHandler class]);
+        OCMStub([responseHandler processResponse:[OCMArg any]]).andDo(^(NSInvocation *invocation) {
+            __unsafe_unretained EMSResponseModel *response;
+            [invocation getArgument:&response atIndex:2];
+            [responseStatuses addObject:@(response.statusCode)];
+        });
+        responseHandlers = @[responseHandler];
+    }
     
     EMSRESTClient *restClient = [[EMSRESTClient alloc] initWithSession:session
                                                                  queue:operationQueue
                                                      timestampProvider:[EMSTimestampProvider new]
                                                      additionalHeaders:nil
                                                    requestModelMappers:nil
-                                                      responseHandlers:nil
+                                                      responseHandlers:responseHandlers
                                                 mobileEngageBodyParser:mobileEngageNullSafeBodyParser];
     EMSRESTClientCompletionProxyFactory *proxyFactory = [[EMSRESTClientCompletionProxyFactory alloc] initWithRequestRepository:repository
                                                                                                                 operationQueue:operationQueue
@@ -412,6 +434,13 @@
                                                                      restClient:restClient
                                                                      errorBlock:middleware.errorBlock
                                                                    proxyFactory:proxyFactory];
+    if (self.responseProcessedExpectation) {
+        self.workerObserver = OCMPartialMock(worker);
+        XCTestExpectation *processedExpectation = self.responseProcessedExpectation;
+        OCMStub([self.workerObserver unlock]).andForwardToRealObject().andDo(^(NSInvocation *invocation) {
+            [processedExpectation fulfill];
+        });
+    }
     
     return [[EMSRequestManager alloc] initWithCoreQueue:operationQueue
                                    completionMiddleware:middleware

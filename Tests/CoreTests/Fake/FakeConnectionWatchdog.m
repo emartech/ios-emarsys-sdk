@@ -35,5 +35,8 @@
     return result;
 }
 
+- (void)setConnectionChangeListener:(id<EMSConnectionChangeListener>)connectionChangeListener {
+    // The fake must not start the real path monitor or generate unsolicited callbacks.
+}
 
 @end

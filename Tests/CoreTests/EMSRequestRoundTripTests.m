@@ -20,11 +20,13 @@
 #import "EMSMobileEngageNullSafeBodyParser.h"
 #import "XCTestCase+Helper.h"
 #import "EmarsysTestUtils.h"
+#import "EMSEchoURLProtocol.h"
+#import "EMSFilterByNothingSpecification.h"
+#import "EMSAbstractResponseHandler.h"
 
-#define DennaUrl(ending) [NSString stringWithFormat:@"https://denna.gservice.emarsys.net%@", ending];
 #define TEST_DB_PATH [[NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject] stringByAppendingPathComponent:@"TestDB.db"]
 
-@interface DennaTest : XCTestCase
+@interface EMSRequestRoundTripTests : XCTestCase
 
 @property (nonatomic, strong) NSOperationQueue *queue;
 @property (nonatomic, strong) NSOperationQueue *dbQueue;
@@ -32,7 +34,7 @@
 
 @end
 
-@implementation DennaTest
+@implementation EMSRequestRoundTripTests
 
 - (void)setUp {
     [super setUp];
@@ -51,7 +53,7 @@
 }
 
 - (void)testError500 {
-    NSString *error500 = DennaUrl(@"/customResponseCode/500");
+    NSString *error500 = EMSEchoUrl(@"/customResponseCode/500");
     
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
         [builder setUrl:error500];
@@ -72,7 +74,7 @@
                                                                                         operationQueue:self.queue];
     EMSShardRepository *shardRepository = [EMSShardRepository new];
     
-    NSURLSessionConfiguration *sessionConfiguration = [NSURLSessionConfiguration defaultSessionConfiguration];
+    NSURLSessionConfiguration *sessionConfiguration = [EMSEchoURLProtocol sessionConfiguration];
     [sessionConfiguration setTimeoutIntervalForRequest:30.0];
     [sessionConfiguration setHTTPCookieStorage:nil];
     NSURLSession *session = [NSURLSession sessionWithConfiguration:sessionConfiguration
@@ -80,20 +82,28 @@
                                                      delegateQueue:self.queue];
     
     EMSMobileEngageNullSafeBodyParser *mobileEngageNullSafeBodyParser = [[EMSMobileEngageNullSafeBodyParser alloc] initWithEndpoint:OCMClassMock([EMSEndpoint class])];
+    __block NSInteger responseStatus = 0;
+    EMSAbstractResponseHandler *responseHandler = OCMClassMock([EMSAbstractResponseHandler class]);
+    OCMStub([responseHandler processResponse:[OCMArg any]]).andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained EMSResponseModel *response;
+        [invocation getArgument:&response atIndex:2];
+        responseStatus = response.statusCode;
+    });
     
     EMSRESTClient *restClient = [[EMSRESTClient alloc] initWithSession:session
                                                                  queue:self.queue
                                                      timestampProvider:[EMSTimestampProvider new]
                                                      additionalHeaders:nil
                                                    requestModelMappers:nil
-                                                      responseHandlers:nil
+                                                      responseHandlers:@[responseHandler]
                                                 mobileEngageBodyParser:mobileEngageNullSafeBodyParser];
     EMSRESTClientCompletionProxyFactory *proxyFactory = [[EMSRESTClientCompletionProxyFactory alloc] initWithRequestRepository:requestRepository
                                                                                                                 operationQueue:self.queue
                                                                                                            defaultSuccessBlock:middleware.successBlock
                                                                                                              defaultErrorBlock:middleware.errorBlock];
     
-    EMSConnectionWatchdog *connectionWatchdog = [[EMSConnectionWatchdog alloc] initWithOperationQueue:self.queue];
+    EMSConnectionWatchdog *connectionWatchdog = OCMClassMock([EMSConnectionWatchdog class]);
+    OCMStub([connectionWatchdog isConnected]).andReturn(YES);
     
     EMSDefaultWorker *worker = [[EMSDefaultWorker alloc] initWithOperationQueue:self.queue
                                                               requestRepository:requestRepository
@@ -101,6 +111,11 @@
                                                                      restClient:restClient
                                                                      errorBlock:middleware.errorBlock
                                                                    proxyFactory:proxyFactory];
+    XCTestExpectation *processedExpectation = [[XCTestExpectation alloc] initWithDescription:@"500 response processed"];
+    id workerObserver = OCMPartialMock(worker);
+    OCMStub([workerObserver unlock]).andForwardToRealObject().andDo(^(NSInvocation *invocation) {
+        [processedExpectation fulfill];
+    });
     EMSRequestManager *core = [[EMSRequestManager alloc] initWithCoreQueue:self.queue
                                                       completionMiddleware:middleware
                                                                 restClient:restClient
@@ -109,18 +124,30 @@
                                                            shardRepository:shardRepository
                                                               proxyFactory:proxyFactory];
     
-    XCTestExpectation *expectation = [[XCTestExpectation alloc] initWithDescription:@"waitForResult"];
+    __block BOOL completionCalled = NO;
     [core submitRequestModel:model
          withCompletionBlock:^(NSError *error) {
-        [expectation fulfill];
+        completionCalled = YES;
     }];
     
-    XCTWaiterResult result = [XCTWaiter waitForExpectations:@[expectation] timeout:10];
-    XCTAssertEqual(result, XCTWaiterResultTimedOut);
+    XCTAssertEqual([XCTWaiter waitForExpectations:@[processedExpectation] timeout:10], XCTWaiterResultCompleted);
+    
+    __block NSArray<EMSRequestModel *> *items = nil;
+    XCTestExpectation *queryExpectation = [[XCTestExpectation alloc] initWithDescription:@"waitForQueryResult"];
+    [self.queue addOperationWithBlock:^{
+        items = [requestRepository query:[EMSFilterByNothingSpecification new]];
+        [queryExpectation fulfill];
+    }];
+    XCTAssertEqual([XCTWaiter waitForExpectations:@[queryExpectation] timeout:5], XCTWaiterResultCompleted);
+    XCTAssertEqual(responseStatus, 500);
+    XCTAssertFalse(completionCalled);
+    XCTAssertEqual(items.count, 1, @"A 500 response is retriable, so the request must stay queued");
+    XCTAssertEqualObjects(items.firstObject.requestId, model.requestId);
+    [workerObserver stopMocking];
 }
 
 - (void)testShouldRespondWithGetRequestHeadersBody {
-    NSString *echo = DennaUrl(@"/echo");
+    NSString *echo = EMSEchoUrl(@"/echo");
     NSDictionary *inputHeaders = @{@"header1": @"value1", @"header2": @"value2"};
     
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
@@ -135,7 +162,7 @@
 }
 
 - (void)testShouldRespondWithPostRequestHeadersBody {
-    NSString *echo = DennaUrl(@"/echo");
+    NSString *echo = EMSEchoUrl(@"/echo");
     NSDictionary *inputHeaders = @{@"header1": @"value1", @"header2": @"value2"};
     NSDictionary *payload = @{@"key1": @"val1", @"key2": @"val2", @"key3": @"val3"};
     
@@ -152,7 +179,7 @@
 }
 
 - (void)testShouldRespondWithPutRequestHeadersBody {
-    NSString *echo = DennaUrl(@"/echo");
+    NSString *echo = EMSEchoUrl(@"/echo");
     NSDictionary *inputHeaders = @{@"header1": @"value1", @"header2": @"value2"};
     NSDictionary *payload = @{@"key1": @"val1", @"key2": @"val2", @"key3": @"val3"};
     
@@ -169,7 +196,7 @@
 }
 
 - (void)testShouldRespondWithDeleteRequestHeadersBody {
-    NSString *echo = DennaUrl(@"/echo");
+    NSString *echo = EMSEchoUrl(@"/echo");
     NSDictionary *inputHeaders = @{@"header1": @"value1", @"header2": @"value2"};
     
     EMSRequestModel *model = [EMSRequestModel makeWithBuilder:^(EMSRequestModelBuilder *builder) {
@@ -212,7 +239,7 @@
                                                                                         operationQueue:self.queue];
     EMSShardRepository *shardRepository = [EMSShardRepository new];
     
-    NSURLSessionConfiguration *sessionConfiguration = [NSURLSessionConfiguration defaultSessionConfiguration];
+    NSURLSessionConfiguration *sessionConfiguration = [EMSEchoURLProtocol sessionConfiguration];
     [sessionConfiguration setTimeoutIntervalForRequest:30.0];
     [sessionConfiguration setHTTPCookieStorage:nil];
     NSURLSession *session = [NSURLSession sessionWithConfiguration:sessionConfiguration
@@ -233,7 +260,8 @@
                                                                                                            defaultSuccessBlock:middleware.successBlock
                                                                                                              defaultErrorBlock:middleware.errorBlock];
     
-    EMSConnectionWatchdog *connectionWatchdog = [[EMSConnectionWatchdog alloc] initWithOperationQueue:self.queue];
+    EMSConnectionWatchdog *connectionWatchdog = OCMClassMock([EMSConnectionWatchdog class]);
+    OCMStub([connectionWatchdog isConnected]).andReturn(YES);
     
     EMSDefaultWorker *worker = [[EMSDefaultWorker alloc] initWithOperationQueue:self.queue
                                                               requestRepository:requestRepository
