@@ -515,7 +515,8 @@
                                                                                                            defaultSuccessBlock:middleware.successBlock
                                                                                                              defaultErrorBlock:middleware.errorBlock];
 
-    EMSConnectionWatchdog *connectionWatchdog = [[EMSConnectionWatchdog alloc] initWithOperationQueue:self.queue];
+    EMSConnectionWatchdog *connectionWatchdog = OCMClassMock([EMSConnectionWatchdog class]);
+    OCMStub([connectionWatchdog isConnected]).andReturn(YES);
 
     EMSDefaultWorker *worker = [[EMSDefaultWorker alloc] initWithOperationQueue:self.queue
                                                               requestRepository:requestRepository
